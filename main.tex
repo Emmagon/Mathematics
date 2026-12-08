@@ -17,305 +17,820 @@
 \begin{document}
 \maketitle
 
-\section*{Ziel}
-Ein System mit sechs Gelenken, wie beispielsweise ein anthropomorpher Roboterarm, kann in zwei Teilsysteme unterteilt werden. Der erste Teil bestimmt die Position des Endeffektors, der zweite dessen Orientierung.
-Anschaulich kann man diese Teilsysteme als Arm und Handgelenk auffassen.
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{pictures/complete.png}
-    \caption{Geometrische Darstellung des gesamten anthropomorphen Arms. Der Punkt $P_w$ kennzeichnet das Handgelenkzentrum und die Trennstelle der beiden Teilsysteme.}
-    \label{fig:ik_geometriess}
-\end{figure}
+\section{Kinematik mittels Denavit-Hartenberg-Konvention}
 
-Gesucht sind die ersten drei Gelenkwinkel $\theta_1$, $\theta_2$ und $\theta_3$, mit denen die Position des Handgelenkpunkts $P_w$ erreicht wird.
+Im vorherigen Abschnitt wurde die inverse Kinematik eines anthropomorphen Roboterarms mithilfe eines geometrischen Ansatzes hergeleitet. Im Folgenden wird die Kinematik unter Verwendung der Denavit-Hartenberg-Konvention (DH-Konvention) beschrieben. Diese Methode ermöglicht eine systematische mathematische Beschreibung der Position und Orientierung der einzelnen Robotersegmente.
+
+\subsection*{Denavit-Hartenberg-Parameter}
+
+Jedem Gelenk wird ein lokales Koordinatensystem zugeordnet. Die relative Transformation zwischen zwei aufeinanderfolgenden Koordinatensystemen wird durch vier Parameter beschrieben:
+
+\begin{itemize}
+    \item $a_i$: Abstand entlang der $x_i$-Achse zwischen den Achsen $z_{i-1}$ und $z_i$.
+    \item $\alpha_i$: Drehwinkel um die $x_i$-Achse zwischen den Achsen $z_{i-1}$ und $z_i$.
+    \item $d_i$: Verschiebung entlang der $z_{i-1}$-Achse.
+    \item $\theta_i$: Drehwinkel um die $z_{i-1}$-Achse.
+\end{itemize}
+
+Da der betrachtete Roboter ausschließlich über rotatorische Gelenke verfügt, sind die Gelenkwinkel $\theta_i$ variabel, während die übrigen DH-Parameter konstant sind.
+
+\subsection*{DH-Parameter des LARA 5}
+
+Die geometrische Struktur des LARA 5 wird durch die folgenden DH-Parameter beschrieben. Die Längen $l_0$, $l_1$, $l_2$ und $l_3$ entsprechen den geometrischen Abmessungen des Roboters. Zur Anpassung der DH-Koordinatensysteme an die Gelenkkoordinaten $q_i$ werden konstante Winkeloffsets berücksichtigt.
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{c|c|c|c|c}
+        \hline
+        Gelenk $i$ & $a_i$ & $\alpha_i$ & $d_i$ & $\theta_i$ \\
+        \hline
+        1 & 0   & $-\pi/2$ & $l_0$ & $q_1$ \\
+        2 & $l_1$ & 0      & 0     & $q_2-\pi/2$ \\
+        3 & 0   & $\pi/2$  & 0     & $q_3+\pi/2$ \\
+        4 & 0   & $-\pi/2$ & $l_2$ & $q_4$ \\
+        5 & 0   & $\pi/2$  & 0     & $q_5$ \\
+        6 & 0   & 0        & $l_3$ & $q_6$ \\
+        \hline
+    \end{tabular}
+    \caption{Denavit-Hartenberg-Parameter des LARA 5 für die verwendete Gelenkwinkelkonvention.}
+    \label{tab:dh_lara5}
+\end{table}
+
+Dabei werden die geometrischen Abmessungen wie folgt definiert:
+
+\begin{align}
+    l_0 &: \text{Höhe der Basis bis zum Schultergelenk}, \\
+    l_1 &: \text{Länge des Oberarms}, \\
+    l_2 &: \text{Länge des Unterarms bis zum Handgelenkzentrum}, \\
+    l_3 &: \text{Abstand zwischen Handgelenkzentrum und Flansch}.
+\end{align}
+\subsection*{Homogene Transformationsmatrix}
+
+Die Transformation zwischen zwei aufeinanderfolgenden Koordinatensystemen ergibt sich aus einer Kombination von zwei Rotationen und zwei Translationen.
+
 \begin{equation}
-    p_w =
+    {}^{i-1}T_i =
+    R_z(\theta_i)
+    T_z(d_i)
+    T_x(a_i)
+    R_x(\alpha_i).
+\end{equation}
+
+Die einzelnen Transformationen sind gegeben durch:
+
+\begin{equation}
+    R_z(\theta_i)=
     \begin{bmatrix}
-        p_{wx}\\ p_{wy}\\ p_{wz}
+        \cos\theta_i & -\sin\theta_i & 0 & 0 \\
+        \sin\theta_i & \cos\theta_i  & 0 & 0 \\
+        0 & 0 & 1 & 0 \\
+        0 & 0 & 0 & 1
+    \end{bmatrix},
+\end{equation}
+
+\begin{equation}
+    T_z(d_i)=
+    \begin{bmatrix}
+        1 & 0 & 0 & 0 \\
+        0 & 1 & 0 & 0 \\
+        0 & 0 & 1 & d_i \\
+        0 & 0 & 0 & 1
+    \end{bmatrix},
+\end{equation}
+
+\begin{equation}
+    T_x(a_i)=
+    \begin{bmatrix}
+        1 & 0 & 0 & a_i \\
+        0 & 1 & 0 & 0 \\
+        0 & 0 & 1 & 0 \\
+        0 & 0 & 0 & 1
+    \end{bmatrix},
+\end{equation}
+
+\begin{equation}
+    R_x(\alpha_i)=
+    \begin{bmatrix}
+        1 & 0 & 0 & 0 \\
+        0 & \cos\alpha_i & -\sin\alpha_i & 0 \\
+        0 & \sin\alpha_i & \cos\alpha_i  & 0 \\
+        0 & 0 & 0 & 1
     \end{bmatrix}.
 \end{equation}
-\section{Inverse Kinematik der ersten drei Gelenke}
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{pictures/ik_geometrie_6dof.png}
-    \caption{Geometrische Darstellung der ersten drei Gelenke zur Bestimmung des Handgelenkzentrums $P_w$.}
-    \label{fig:ik_geometrie_erste_drei_gelenke}
-\end{figure}
-Dabei wird angenommen, dass die Position des Handgelenkpunkts durch die ersten drei Gelenke beschrieben wird.
-%\newpage
-\section*{Notation}
-Zur kompakten Schreibweise werden folgende Abkürzungen benutzt:
-\begin{equation}
-    c_i = \cos(\theta_i),
-    \qquad
-    s_i = \sin(\theta_i),
-    \qquad
-    c_{23}=\cos(\theta_2+\theta_3),
-    \qquad
-    s_{23}=\sin(\theta_2+\theta_3).
-\end{equation}
 
-\section*{Position des Handgelenkpunkts}
-Aus der Vorwärtskinematik der ersten drei Gelenke ergibt sich
-\begin{equation}
-    p_w =
-    \begin{bmatrix}
-        c_1\left(a_2 c_2 + a_3 c_{23}\right)\\
-        s_1\left(a_2 c_2 + a_3 c_{23}\right)\\
-        a_2 s_2 + a_3 s_{23}
-    \end{bmatrix}.
-\end{equation}
-Diese Gleichung wird nun geometrisch in zwei Teile aufgeteilt: Rotation um die $z$-Achse und Bewegung in der Ebene des zweiten und dritten Gelenks.
-\newpage
+Durch Multiplikation der vier elementaren Transformationen ergibt sich die allgemeine Denavit-Hartenberg-Transformationsmatrix:
 
-\section*{Berechnung von $\theta_1$}
-Die ersten beiden Komponenten beschreiben die Projektion von $p_w$ in die $xy$-Ebene:
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{pictures/proyection.jpeg}
-    \caption{Projektion von $P_w$ auf die $xy$-Ebene.}
-    \label{fig:proyeccion_xy}
-\end{figure}
-\begin{equation}
-    \begin{bmatrix}
-        p_{wx}\\p_{wy}
-    \end{bmatrix}
-    =
-    \begin{bmatrix}
-        c_1\\s_1
-    \end{bmatrix}
-    \left(a_2 c_2+a_3 c_{23}\right).
-\end{equation}
-Damit ergibt sich direkt
-\begin{equation}
-    \boxed{\theta_1 = \operatorname{atan2}(p_{wy},p_{wx})}.
-\end{equation}
-Außerdem definieren wir die Projektion in der $xy$-Ebene als
-\begin{equation}
-    p = \sqrt{p_{wx}^2+p_{wy}^2}.
-\end{equation}
-
-\section*{Berechnung von $\theta_3$}
-Nun wird die Länge des Vektors $p_w$ betrachtet:
-\begin{equation}
-    p_{wx}^2+p_{wy}^2+p_{wz}^2.
-\end{equation}
-Mit
-\begin{align}
-    p_{wx}^2+p_{wy}^2
-    &= \left(c_1^2+s_1^2\right)\left(a_2c_2+a_3c_{23}\right)^2 \\
-    &= \left(a_2c_2+a_3c_{23}\right)^2,
-\end{align}
-da $c_1^2+s_1^2=1$ gilt. Zusammen mit der $z$-Komponente folgt
-\begin{align}
-    p_{wx}^2+p_{wy}^2+p_{wz}^2
-    &= \left(a_2c_2+a_3c_{23}\right)^2
-    + \left(a_2s_2+a_3s_{23}\right)^2 \\
-    &= a_2^2\left(c_2^2+s_2^2\right)
-    + a_3^2\left(c_{23}^2+s_{23}^2\right) \\
-    &\quad +2a_2a_3\left(c_2c_{23}+s_2s_{23}\right).
-\end{align}
-Mit den Identitäten
-\begin{equation}
-    c_2^2+s_2^2=1,
-    \qquad
-    c_{23}^2+s_{23}^2=1,
-\end{equation}
-und
-\begin{equation}
-    c_2c_{23}+s_2s_{23}
-    = \cos\left(\theta_2-(\theta_2+\theta_3)\right)
-    = \cos(-\theta_3)
-    = c_3
-\end{equation}
-erhält man
-\begin{equation}
-    p_{wx}^2+p_{wy}^2+p_{wz}^2
-    = a_2^2+a_3^2+2a_2a_3c_3.
-\end{equation}
-Daraus folgt
 \begin{equation}
     \boxed{
-    c_3 =
-    \frac{p_{wx}^2+p_{wy}^2+p_{wz}^2-a_2^2-a_3^2}
-    {2a_2a_3}}
-\end{equation}
-und wegen $s_3^2+c_3^2=1$
-\begin{equation}
-    \boxed{s_3 = \pm\sqrt{1-c_3^2}}.
-\end{equation}
-Die beiden Vorzeichen entsprechen den zwei geometrischen Lösungen: \emph{elbow-up} und \emph{elbow-down}.
-
-Damit ist
-\begin{equation}
-    \boxed{\theta_3 = \operatorname{atan2}(s_3,c_3)}.
-\end{equation}
-
-\section*{Berechnung von $\theta_2$}
-Zuerst wird die Bewegung in der Ebene betrachtet:
-\begin{align}
-    p &= a_2c_2+a_3c_{23},\\
-    p_{wz} &= a_2s_2+a_3s_{23}.
-\end{align}
-Mit den Additionstheoremen
-\begin{align}
-    c_{23} &= c_2c_3-s_2s_3,\\
-    s_{23} &= s_2c_3+s_3c_2
-\end{align}
-ergibt sich
-\begin{align}
-    p &= a_2c_2+a_3(c_2c_3-s_2s_3),\\
-    p_{wz} &= a_2s_2+a_3(s_2c_3+s_3c_2).
-\end{align}
-Nun werden die Terme sortiert:
-\begin{align}
-    p &= (a_2+a_3c_3)c_2 - a_3s_3s_2,\\
-    p_{wz} &= a_3s_3c_2 + (a_2+a_3c_3)s_2.
-\end{align}
-Zur Vereinfachung definieren wir
-\begin{equation}
-    A = a_2+a_3c_3,
-    \qquad
-    B = a_3s_3.
-\end{equation}
-Damit kann das Gleichungssystem geschrieben werden als
-\begin{equation}
+    {}^{i-1}T_i =
     \begin{bmatrix}
-        p\\p_{wz}
+        \cos\theta_i &
+        -\sin\theta_i\cos\alpha_i &
+        \sin\theta_i\sin\alpha_i &
+        a_i\cos\theta_i \\
+
+        \sin\theta_i &
+        \cos\theta_i\cos\alpha_i &
+        -\cos\theta_i\sin\alpha_i &
+        a_i\sin\theta_i \\
+
+        0 & \sin\alpha_i & \cos\alpha_i & d_i \\
+
+        0 & 0 & 0 & 1
     \end{bmatrix}
-    =
-    \begin{bmatrix}
-        A & -B\\
-        B & A
-    \end{bmatrix}
-    \begin{bmatrix}
-        c_2\\s_2
-    \end{bmatrix}.
-\end{equation}
-Die Inverse der Matrix ist
-\begin{equation}
-    \begin{bmatrix}
-        A & -B\\
-        B & A
-    \end{bmatrix}^{-1}
-    =
-    \frac{1}{A^2+B^2}
-    \begin{bmatrix}
-        A & B\\
-        -B & A
-    \end{bmatrix}.
-\end{equation}
-Somit folgt
-\begin{equation}
-    \begin{bmatrix}
-        c_2\\s_2
-    \end{bmatrix}
-    =
-    \frac{1}{A^2+B^2}
-    \begin{bmatrix}
-        A & B\\
-        -B & A
-    \end{bmatrix}
-    \begin{bmatrix}
-        p\\p_{wz}
-    \end{bmatrix}.
-\end{equation}
-Also
-\begin{align}
-    c_2 &= \frac{Ap+Bp_{wz}}{A^2+B^2},\\
-    s_2 &= \frac{-Bp+Ap_{wz}}{A^2+B^2}.
-\end{align}
-Damit ergibt sich
-\begin{equation}
-    \boxed{\theta_2 = \operatorname{atan2}(s_2,c_2)}.
+    }.
 \end{equation}
 
-\section*{Zusammenfassung der Lösung}
-Die inverse Kinematik für die ersten drei Gelenke ergibt sich aus:
-\begin{align}
-    \theta_1 &= \operatorname{atan2}(p_{wy},p_{wx}),\\[4pt]
-    c_3 &=
-    \frac{p_{wx}^2+p_{wy}^2+p_{wz}^2-a_2^2-a_3^2}
-    {2a_2a_3},\\[4pt]
-    s_3 &= \pm\sqrt{1-c_3^2},\\[4pt]
-    \theta_3 &= \operatorname{atan2}(s_3,c_3),\\[4pt]
-    A &= a_2+a_3c_3,\\
-    B &= a_3s_3,\\[4pt]
-    c_2 &= \frac{Ap+Bp_{wz}}{A^2+B^2},\\
-    s_2 &= \frac{-Bp+Ap_{wz}}{A^2+B^2},\\[4pt]
-    \theta_2 &= \operatorname{atan2}(s_2,c_2).
-\end{align}
-
-\section*{Hinweis zur Existenz der Lösung}
-Eine reelle Lösung existiert nur, wenn
-\begin{equation}
-    -1 \leq c_3 \leq 1.
-\end{equation}
-Falls diese Bedingung nicht erfüllt ist, liegt der gewünschte Handgelenkpunkt außerhalb des erreichbaren Arbeitsraums des Roboters.
-
-
-\section{Inverse Kinematik der letzten drei Gelenke}
-
-Nachdem die ersten drei Gelenkwinkel $\theta_1$, $\theta_2$ und $\theta_3$ bestimmt wurden, ist die Position des Handgelenkpunkts $P_w$ bekannt.
-
-Die letzten drei Gelenke bestimmen nun die Orientierung des Endeffektors. Dabei wird angenommen, dass es sich um ein sphärisches Handgelenk handelt, dessen drei Rotationsachsen sich in einem gemeinsamen Punkt schneiden.
-\begin{figure}[!t]
-    \centering
-    \includegraphics[width=0.85\textwidth]{pictures/wrist.png}
-    \caption{Geometrische Darstellung der letzten drei Gelenke von Bestimmung des Handgelenkzentrums $P_w$.}
-    \label{fig:ik_handgelenk}
-\end{figure}
-\subsection*{Bestimmung der Orientierung des Handgelenks}
-
-Die gewünschte Pose des Endeffektors wird durch die homogene Transformationsmatrix beschrieben:
+Diese Matrix kann in einen Rotationsanteil und einen Translationsanteil unterteilt werden:
 
 \begin{equation}
-    {}^0T_6 =
+    {}^{i-1}T_i =
     \begin{bmatrix}
-        {}^0R_6 & {}^0p_6 \\
+        {}^{i-1}R_i & {}^{i-1}p_i \\
         \mathbf{0}^{T} & 1
     \end{bmatrix}.
 \end{equation}
 
-Dabei beschreibt ${}^0R_6$ die gewünschte Orientierung des Endeffektors bezüglich des Basis-Koordinatensystems.
+\subsection*{Transformationsmatrizen der einzelnen Gelenke}
 
-Die gesamte Rotationsmatrix kann in zwei Teilsysteme unterteilt werden:
-
-\begin{equation}
-    {}^0R_6 = {}^0R_3 \, {}^3R_6.
-\end{equation}
-
-Die Matrix ${}^0R_3$ beschreibt die Orientierung des Arms nach den ersten drei Gelenken und kann mithilfe der Vorwärtskinematik berechnet werden:
+Durch Einsetzen der DH-Parameter aus Tabelle~\ref{tab:dh_lara5} in die allgemeine Transformationsmatrix ergeben sich die Transformationen der einzelnen Gelenke. Zur Vereinfachung werden im Folgenden die Abkürzungen
 
 \begin{equation}
-    {}^0R_3 =
-    {}^0R_1 \, {}^1R_2 \, {}^2R_3.
+    c_i=\cos(q_i), \qquad s_i=\sin(q_i)
 \end{equation}
 
-Da die ersten drei Gelenkwinkel bereits bekannt sind, kann die Orientierung des Handgelenks bestimmt werden:
+verwendet.
+
+\subsubsection*{Gelenk 1}
 
 \begin{equation}
-    ({}^0R_3)^{-1} \, {}^0R_6 = {}^3R_6.
+    {}^0T_1 =
+    \begin{bmatrix}
+        c_1 & 0  & -s_1 & 0 \\
+        s_1 & 0  & c_1  & 0 \\
+        0   & -1 & 0    & l_0 \\
+        0   & 0  & 0    & 1
+    \end{bmatrix}.
 \end{equation}
 
-Da Rotationsmatrizen orthogonal sind, gilt:
+\subsubsection*{Gelenk 2}
+
+Unter Berücksichtigung des konstanten Winkeloffsets von $-\pi/2$ ergibt sich:
 
 \begin{equation}
-    R^{-1} = R^T.
+    {}^1T_2 =
+    \begin{bmatrix}
+        s_2  & c_2 & 0 & l_1s_2 \\
+        -c_2 & s_2 & 0 & -l_1c_2 \\
+        0    & 0   & 1 & 0 \\
+        0    & 0   & 0 & 1
+    \end{bmatrix}.
 \end{equation}
 
-Somit ergibt sich
+\subsubsection*{Gelenk 3}
+
+Unter Berücksichtigung des konstanten Winkeloffsets von $\pi/2$ folgt:
+
+\begin{equation}
+    {}^2T_3 =
+    \begin{bmatrix}
+        -s_3 & 0 & c_3 & 0 \\
+        c_3  & 0 & s_3 & 0 \\
+        0    & 1 & 0   & 0 \\
+        0    & 0 & 0   & 1
+    \end{bmatrix}.
+\end{equation}
+
+\subsubsection*{Gelenk 4}
+
+\begin{equation}
+    {}^3T_4 =
+    \begin{bmatrix}
+        c_4 & 0  & -s_4 & 0 \\
+        s_4 & 0  & c_4  & 0 \\
+        0   & -1 & 0    & l_2 \\
+        0   & 0  & 0    & 1
+    \end{bmatrix}.
+\end{equation}
+
+\subsubsection*{Gelenk 5}
+
+\begin{equation}
+    {}^4T_5 =
+    \begin{bmatrix}
+        c_5 & 0 & s_5  & 0 \\
+        s_5 & 0 & -c_5 & 0 \\
+        0   & 1 & 0    & 0 \\
+        0   & 0 & 0    & 1
+    \end{bmatrix}.
+\end{equation}
+
+\subsubsection*{Gelenk 6}
+
+\begin{equation}
+    {}^5T_6 =
+    \begin{bmatrix}
+        c_6 & -s_6 & 0 & 0 \\
+        s_6 & c_6  & 0 & 0 \\
+        0   & 0    & 1 & l_3 \\
+        0   & 0    & 0 & 1
+    \end{bmatrix}.
+\end{equation}
+
+\subsection*{Vorwärtskinematik}
+
+Die Position und Orientierung des Endeffektors bezüglich des Basis-Koordinatensystems ergeben sich durch die Multiplikation aller sechs homogenen Transformationsmatrizen.
 
 \begin{equation}
     \boxed{
-        {}^3R_6 = ({}^0R_3)^T \, {}^0R_6
+        {}^0T_6 =
+        {}^0T_1
+        {}^1T_2
+        {}^2T_3
+        {}^3T_4
+        {}^4T_5
+        {}^5T_6
     }.
 \end{equation}
 
-Die relative Orientierung des Handgelenks wird als
+Analog zum geometrischen Ansatz kann die gesamte Transformation in zwei Teilsysteme unterteilt werden:
+
+\begin{equation}
+    {}^0T_6 = {}^0T_3 \, {}^3T_6.
+\end{equation}
+
+Dabei gilt für den Roboterarm:
+
+\begin{equation}
+    {}^0T_3 = {}^0T_1 \, {}^1T_2 \, {}^2T_3
+\end{equation}
+
+und für das Handgelenk:
+
+\begin{equation}
+    {}^3T_6 = {}^3T_4 \, {}^4T_5 \, {}^5T_6.
+\end{equation}
+
+\subsection*{Transformation der ersten drei Gelenke}
+
+Für die folgenden Berechnungen werden zusätzlich die Abkürzungen
+
+\begin{equation}
+    c_{23}=\cos(q_2+q_3), \qquad s_{23}=\sin(q_2+q_3)
+\end{equation}
+
+eingeführt.
+
+Durch Multiplikation der ersten drei Transformationsmatrizen ergibt sich:
+
+\begin{equation}
+    {}^0T_3 =
+    \begin{bmatrix}
+        c_1c_{23} & -s_1 & c_1s_{23} & l_1c_1s_2 \\
+        s_1c_{23} & c_1  & s_1s_{23} & l_1s_1s_2 \\
+        -s_{23}   & 0    & c_{23}    & l_0+l_1c_2 \\
+        0 & 0 & 0 & 1
+    \end{bmatrix}.
+\end{equation}
+
+Der Rotationsanteil lautet somit:
+
+\begin{equation}
+    \boxed{
+    {}^0R_3 =
+    \begin{bmatrix}
+        c_1c_{23} & -s_1 & c_1s_{23} \\
+        s_1c_{23} & c_1  & s_1s_{23} \\
+        -s_{23}   & 0    & c_{23}
+    \end{bmatrix}
+    }.
+\end{equation}
+
+Der Translationsanteil ergibt sich zu:
+
+\begin{equation}
+    {}^0p_3 =
+    \begin{bmatrix}
+        l_1c_1s_2 \\
+        l_1s_1s_2 \\
+        l_0+l_1c_2
+    \end{bmatrix}.
+\end{equation}
+
+\subsection*{Position des Handgelenkzentrums}
+
+Das Handgelenkzentrum befindet sich in einem Abstand $l_2$ entlang der $z_3$-Achse. Seine Position bezüglich des Basis-Koordinatensystems ergibt sich daher aus:
+
+\begin{equation}
+    {}^0p_w =
+    {}^0p_3 +
+    {}^0R_3
+    \begin{bmatrix}
+        0 \\ 0 \\ l_2
+    \end{bmatrix}.
+\end{equation}
+
+Durch Einsetzen der zuvor bestimmten Rotationsmatrix und des Positionsvektors folgt:
+
+\begin{equation}
+    {}^0p_w =
+    \begin{bmatrix}
+        l_1c_1s_2 \\
+        l_1s_1s_2 \\
+        l_0+l_1c_2
+    \end{bmatrix}
+    +
+    \begin{bmatrix}
+        l_2c_1s_{23} \\
+        l_2s_1s_{23} \\
+        l_2c_{23}
+    \end{bmatrix}.
+\end{equation}
+
+Somit ergibt sich die Position des Handgelenkzentrums zu:
+
+\begin{equation}
+    \boxed{
+    {}^0p_w =
+    \begin{bmatrix}
+        c_1(l_1s_2+l_2s_{23}) \\
+        s_1(l_1s_2+l_2s_{23}) \\
+        l_0+l_1c_2+l_2c_{23}
+    \end{bmatrix}
+    }.
+    \label{eq:dh_wrist_position}
+\end{equation}
+
+\subsection*{Transformation der letzten drei Gelenke}
+
+Die Transformation des Handgelenks ergibt sich aus der Multiplikation der Transformationsmatrizen der Gelenke vier, fünf und sechs.
+
+\begin{equation}
+    {}^3T_6 =
+    {}^3T_4 \, {}^4T_5 \, {}^5T_6.
+\end{equation}
+
+Für den Rotationsanteil gilt:
 
 \begin{equation}
     {}^3R_6 =
+    {}^3R_4 \, {}^4R_5 \, {}^5R_6.
+\end{equation}
+
+Unter Verwendung der DH-Parameter kann diese Rotation dargestellt werden als:
+
+\begin{equation}
+    {}^3R_6 =
+    R_z(q_4)
+    R_x\left(-\frac{\pi}{2}\right)
+    R_z(q_5)
+    R_x\left(\frac{\pi}{2}\right)
+    R_z(q_6).
+\end{equation}
+
+Mit der Identität
+
+\begin{equation}
+    R_x\left(-\frac{\pi}{2}\right)
+    R_z(q_5)
+    R_x\left(\frac{\pi}{2}\right)
+    = R_y(q_5)
+\end{equation}
+
+ergibt sich:
+
+\begin{equation}
+    \boxed{
+    {}^3R_6 =
+    R_z(q_4)R_y(q_5)R_z(q_6)
+    }.
+\end{equation}
+
+Damit entspricht die Orientierung des Handgelenks einer Z-Y-Z-Rotationsfolge, wie sie bereits bei der geometrischen Herleitung der inversen Kinematik verwendet wurde.
+
+Durch Multiplikation der Rotationsmatrizen folgt:
+
+\begin{equation}
+    {}^3R_6 =
+    \begin{bmatrix}
+        c_4c_5c_6-s_4s_6 &
+        -c_4c_5s_6-s_4c_6 &
+        c_4s_5 \\
+        s_4c_5c_6+c_4s_6 &
+        -s_4c_5s_6+c_4c_6 &
+        s_4s_5 \\
+        -s_5c_6 &
+        s_5s_6 &
+        c_5
+    \end{bmatrix}.
+\end{equation}
+
+Der Translationsanteil ergibt sich aus dem Abstand $l_2$ zwischen dem dritten Koordinatensystem und dem Handgelenkzentrum sowie dem Abstand $l_3$ zwischen dem Handgelenkzentrum und dem Flansch.
+
+\begin{equation}
+    {}^3p_6 =
+    \begin{bmatrix}
+        0 \\ 0 \\ l_2
+    \end{bmatrix}
+    +
+    {}^3R_6
+    \begin{bmatrix}
+        0 \\ 0 \\ l_3
+    \end{bmatrix}.
+\end{equation}
+
+Somit folgt:
+
+\begin{equation}
+    {}^3p_6 =
+    \begin{bmatrix}
+        l_3c_4s_5 \\
+        l_3s_4s_5 \\
+        l_2+l_3c_5
+    \end{bmatrix}.
+\end{equation}
+
+Die vollständige Transformationsmatrix des Handgelenks lautet:
+
+\begin{equation}
+    {}^3T_6 =
+    \begin{bmatrix}
+        {}^3R_6 & {}^3p_6 \\
+        \mathbf{0}^{T} & 1
+    \end{bmatrix}.
+\end{equation}
+
+\subsection*{Gesamte Vorwärtskinematik}
+
+Die Orientierung des Endeffektors bezüglich des Basis-Koordinatensystems ergibt sich aus:
+
+\begin{equation}
+    \boxed{
+    {}^0R_6 = {}^0R_3 \, {}^3R_6
+    }.
+\end{equation}
+
+Die Position des Endeffektors ergibt sich aus der Position des Handgelenkzentrums und der Verschiebung entlang der $z_6$-Achse:
+
+\begin{equation}
+    \boxed{
+    {}^0p_6 =
+    {}^0p_w +
+    {}^0R_6
+    \begin{bmatrix}
+        0 \\ 0 \\ l_3
+    \end{bmatrix}
+    }.
+\end{equation}
+
+Damit ist die vollständige Vorwärtskinematik des Roboters bestimmt:
+
+\begin{equation}
+    \boxed{
+    {}^0T_6(\mathbf{q}) =
+    \begin{bmatrix}
+        {}^0R_6(\mathbf{q}) & {}^0p_6(\mathbf{q}) \\
+        \mathbf{0}^{T} & 1
+    \end{bmatrix}
+    }.
+\end{equation}
+
+\newpage
+\section{Analytische inverse Kinematik mittels DH-Parametern}
+
+Auf Grundlage der zuvor hergeleiteten Denavit-Hartenberg-Transformationen wird im Folgenden die inverse Kinematik des LARA 5 bestimmt. Gesucht ist der Gelenkwinkelvektor $\mathbf{q}$, mit dem eine vorgegebene Position und Orientierung des Endeffektors erreicht werden kann.
+
+\begin{equation}
+    \mathbf{q} =
+    \begin{bmatrix}
+        q_1 & q_2 & q_3 & q_4 & q_5 & q_6
+    \end{bmatrix}^{T}.
+\end{equation}
+
+Die gewünschte Pose des Endeffektors ist gegeben durch:
+
+\begin{equation}
+    T_{\mathrm{ziel}} =
+    \begin{bmatrix}
+        R_{\mathrm{ziel}} & p_{\mathrm{ziel}} \\
+        \mathbf{0}^{T} & 1
+    \end{bmatrix}.
+\end{equation}
+
+\subsection*{Bestimmung des Handgelenkzentrums}
+
+Da die letzten drei Rotationsachsen einen gemeinsamen Schnittpunkt besitzen, kann die inverse Kinematik in ein Positionsproblem und ein Orientierungsproblem unterteilt werden.
+
+Zunächst wird der Abstand zwischen dem Endeffektor und dem Handgelenkzentrum entlang der $z_6$-Achse berücksichtigt:
+
+\begin{equation}
+    p_w =
+    p_{\mathrm{ziel}} -
+    R_{\mathrm{ziel}}
+    \begin{bmatrix}
+        0 \\ 0 \\ l_3
+    \end{bmatrix}.
+\end{equation}
+
+Mit
+
+\begin{equation}
+    R_{\mathrm{ziel}} =
+    \begin{bmatrix}
+        n_x & s_x & a_x \\
+        n_y & s_y & a_y \\
+        n_z & s_z & a_z
+    \end{bmatrix}
+\end{equation}
+
+ergibt sich:
+
+\begin{equation}
+    \boxed{
+    p_w =
+    \begin{bmatrix}
+        p_x-l_3a_x \\
+        p_y-l_3a_y \\
+        p_z-l_3a_z
+    \end{bmatrix}
+    }.
+\end{equation}
+
+Zur Vereinfachung werden die radiale Entfernung $\rho$ und die relative Höhe $h$ bezüglich des Schultergelenks definiert:
+
+\begin{align}
+    \rho &= \sqrt{p_{wx}^2+p_{wy}^2}, \\
+    h &= p_{wz}-l_0.
+\end{align}
+
+\subsection*{Berechnung von $q_1$}
+
+Aus Gleichung~\eqref{eq:dh_wrist_position} ergeben sich die ersten beiden Komponenten des Handgelenkzentrums:
+
+\begin{align}
+    p_{wx} &= c_1(l_1s_2+l_2s_{23}), \\
+    p_{wy} &= s_1(l_1s_2+l_2s_{23}).
+\end{align}
+
+Durch Betrachtung der Projektion auf die $xy$-Ebene ergibt sich die erste Lösung:
+
+\begin{equation}
+    \boxed{
+        q_1=\operatorname{atan2}(p_{wy},p_{wx})
+    }.
+\end{equation}
+
+Eine zweite Schulterkonfiguration ergibt sich durch eine Drehung des ersten Gelenks um $\pi$:
+
+\begin{equation}
+    q_{1,2}=q_{1,1}+\pi.
+\end{equation}
+
+Für die zweite Konfiguration muss das Vorzeichen der radialen Entfernung entsprechend angepasst werden.
+
+\begin{equation}
+    (q_1,\rho_s) \in
+    \left\{
+        (q_{1,1},\rho),
+        (q_{1,1}+\pi,-\rho)
+    \right\}.
+\end{equation}
+
+
+\subsection*{Berechnung von $q_3$}
+
+Die Bewegung des zweiten und dritten Gelenks kann in einer gemeinsamen Ebene beschrieben werden. Aus der Vorwärtskinematik ergeben sich:
+
+\begin{align}
+    \rho_s &= l_1s_2+l_2s_{23}, \\
+    h &= l_1c_2+l_2c_{23}.
+\end{align}
+
+Durch Quadrieren und Addieren beider Gleichungen folgt:
+
+\begin{equation}
+    \rho_s^2+h^2 =
+    (l_1s_2+l_2s_{23})^2+
+    (l_1c_2+l_2c_{23})^2.
+\end{equation}
+
+Durch Ausmultiplizieren ergibt sich:
+
+\begin{equation}
+    \begin{aligned}
+    \rho_s^2+h^2
+    ={}& l_1^2(s_2^2+c_2^2) \\
+    &+l_2^2(s_{23}^2+c_{23}^2) \\
+    &+2l_1l_2(s_2s_{23}+c_2c_{23}).
+    \end{aligned}
+\end{equation}
+
+Unter Verwendung der trigonometrischen Identitäten
+
+\begin{align}
+    s_2^2+c_2^2 &= 1, \\
+    s_{23}^2+c_{23}^2 &= 1, \\
+    s_2s_{23}+c_2c_{23} &= \cos(q_3)
+\end{align}
+
+folgt:
+
+\begin{equation}
+    \rho_s^2+h^2 =
+    l_1^2+l_2^2+2l_1l_2\cos(q_3).
+\end{equation}
+
+Somit ergibt sich:
+
+\begin{equation}
+    \boxed{
+    \cos(q_3)=
+    \frac{\rho^2+h^2-l_1^2-l_2^2}{2l_1l_2}
+    }.
+\end{equation}
+
+Aufgrund der Symmetrie der Kosinusfunktion existieren zwei geometrische Lösungen:
+
+\begin{equation}
+    \boxed{
+    q_3 =
+    \pm\arccos
+    \left(
+        \frac{\rho^2+h^2-l_1^2-l_2^2}{2l_1l_2}
+    \right)
+    }.
+\end{equation}
+
+Die beiden Lösungen entsprechen den Konfigurationen Elbow-Up und Elbow-Down. Eine reelle Lösung existiert nur, wenn
+
+\begin{equation}
+    -1 \leq
+    \frac{\rho^2+h^2-l_1^2-l_2^2}{2l_1l_2}
+    \leq 1.
+\end{equation}
+
+
+\subsection*{Berechnung von $q_2$}
+
+Aus der Position des Handgelenkzentrums gilt:
+
+\begin{align}
+    \rho_s &= l_1s_2+l_2s_{23}, \\
+    h &= l_1c_2+l_2c_{23}.
+\end{align}
+
+Unter Verwendung der Additionstheoreme ergibt sich:
+
+\begin{align}
+    \rho_s &= l_1s_2+l_2(s_2c_3+c_2s_3), \\
+    h &= l_1c_2+l_2(c_2c_3-s_2s_3).
+\end{align}
+
+Durch Umordnen der Terme folgt:
+
+\begin{align}
+    \rho_s &= (l_1+l_2c_3)s_2+l_2s_3c_2, \\
+    h &= (l_1+l_2c_3)c_2-l_2s_3s_2.
+\end{align}
+
+Zur Vereinfachung werden die Hilfsvariablen
+
+\begin{align}
+    A &= l_1+l_2\cos(q_3), \\
+    B &= l_2\sin(q_3)
+\end{align}
+
+eingeführt.
+
+Das Gleichungssystem kann damit in Matrixform dargestellt werden:
+
+\begin{equation}
+    \begin{bmatrix}
+        h \\ \rho_s
+    \end{bmatrix}
+    =
+    \begin{bmatrix}
+        A & -B \\
+        B & A
+    \end{bmatrix}
+    \begin{bmatrix}
+        c_2 \\ s_2
+    \end{bmatrix}.
+\end{equation}
+
+Für $A^2+B^2\neq 0$ kann die Matrix invertiert werden:
+
+\begin{equation}
+    \begin{bmatrix}
+        c_2 \\ s_2
+    \end{bmatrix}
+    =
+    \frac{1}{A^2+B^2}
+    \begin{bmatrix}
+        A & B \\
+        -B & A
+    \end{bmatrix}
+    \begin{bmatrix}
+        h \\ \rho_s
+    \end{bmatrix}.
+\end{equation}
+
+Somit ergibt sich:
+
+\begin{align}
+    c_2 &= \frac{Ah+B\rho_s}{A^2+B^2}, \\
+    s_2 &= \frac{-Bh+A\rho_s}{A^2+B^2}.
+\end{align}
+
+Der zweite Gelenkwinkel kann daher bestimmt werden durch:
+
+\begin{equation}
+    q_2=\operatorname{atan2}(s_2,c_2).
+\end{equation}
+
+Mithilfe der Winkeladdition kann diese Gleichung äquivalent dargestellt werden als:
+
+\begin{equation}
+    q_2 =
+    \operatorname{atan2}(\rho_s,h)-
+    \operatorname{atan2}(B,A).
+\end{equation}
+
+Durch Einsetzen der Hilfsvariablen ergibt sich schließlich:
+
+\begin{equation}
+    \boxed{
+    q_2 =
+    \operatorname{atan2}(\rho_s,h)-
+    \operatorname{atan2}
+    \left(
+        l_2\sin(q_3),
+        l_1+l_2\cos(q_3)
+    \right)
+    }.
+\end{equation}
+
+\subsection*{Berechnung der letzten drei Gelenkwinkel}
+
+Nachdem die ersten drei Gelenkwinkel bestimmt wurden, kann die Orientierung des dritten Koordinatensystems mithilfe der zuvor hergeleiteten DH-Rotationsmatrix berechnet werden.
+
+\begin{equation}
+    {}^0R_3 =
+    \begin{bmatrix}
+        c_1c_{23} & -s_1 & c_1s_{23} \\
+        s_1c_{23} & c_1  & s_1s_{23} \\
+        -s_{23}   & 0    & c_{23}
+    \end{bmatrix}.
+\end{equation}
+
+Die gewünschte Orientierung des Endeffektors ergibt sich aus:
+
+\begin{equation}
+    R_{\mathrm{ziel}} =
+    {}^0R_3 \, {}^3R_6.
+\end{equation}
+
+Durch Multiplikation mit der transponierten Rotationsmatrix folgt:
+
+\begin{equation}
+    \boxed{
+    {}^3R_6 =
+    ({}^0R_3)^T R_{\mathrm{ziel}}
+    }.
+\end{equation}
+
+Alternativ kann die Referenzorientierung mithilfe der vollständigen Vorwärtskinematik bestimmt werden, wobei die letzten drei Gelenkwinkel auf null gesetzt werden:
+
+\begin{equation}
+    R_{\mathrm{ref}} =
+    R_{\mathrm{FK}}(q_1,q_2,q_3,0,0,0).
+\end{equation}
+
+Für die verwendeten DH-Parameter gilt aufgrund der sich gegenseitig aufhebenden konstanten Rotationen des Handgelenks:
+
+\begin{equation}
+    {}^3R_6(0,0,0)=I_3.
+\end{equation}
+
+Somit gilt:
+
+\begin{equation}
+    R_{\mathrm{ref}}={}^0R_3.
+\end{equation}
+
+Die relative Orientierung des Handgelenks kann daher auch berechnet werden durch:
+
+\begin{equation}
+    \boxed{
+    R_w=R_{\mathrm{ref}}^T R_{\mathrm{ziel}}
+    }.
+\end{equation}
+
+Mit
+
+\begin{equation}
+    R_w =
     \begin{bmatrix}
         r_{11} & r_{12} & r_{13} \\
         r_{21} & r_{22} & r_{23} \\
@@ -323,144 +838,19 @@ Die relative Orientierung des Handgelenks wird als
     \end{bmatrix}
 \end{equation}
 
-dargestellt.
+und der zuvor nachgewiesenen Z-Y-Z-Konvention können die letzten drei Gelenkwinkel direkt bestimmt werden.
 
-\subsection*{Rotationsmatrix des Handgelenks}
-
-Für die folgende Herleitung wird eine Z-Y-Z-Konvention des sphärischen Handgelenks angenommen.
-
-Die Orientierung ergibt sich somit aus drei aufeinanderfolgenden Rotationen:
-
-\begin{equation}
-    {}^3R_6 =
-    R_z(\theta_4)
-    R_y(\theta_5)
-    R_z(\theta_6).
-\end{equation}
-
-Mit den Abkürzungen
-
-\begin{equation}
-    c_i = \cos(\theta_i),
-    \qquad
-    s_i = \sin(\theta_i)
-\end{equation}
-
-ergeben sich die einzelnen Rotationsmatrizen:
-
-\begin{equation}
-    R_z(\theta_4) =
-    \begin{bmatrix}
-        c_4 & -s_4 & 0 \\
-        s_4 & c_4  & 0 \\
-        0   & 0    & 1
-    \end{bmatrix},
-\end{equation}
-
-\begin{equation}
-    R_y(\theta_5) =
-    \begin{bmatrix}
-        c_5  & 0 & s_5 \\
-        0    & 1 & 0   \\
-        -s_5 & 0 & c_5
-    \end{bmatrix},
-\end{equation}
-
-\begin{equation}
-    R_z(\theta_6) =
-    \begin{bmatrix}
-        c_6 & -s_6 & 0 \\
-        s_6 & c_6  & 0 \\
-        0   & 0    & 1
-    \end{bmatrix}.
-\end{equation}
-
-Zunächst werden die ersten beiden Rotationsmatrizen multipliziert:
-
-\begin{equation}
-    R_z(\theta_4)R_y(\theta_5) =
-    \begin{bmatrix}
-        c_4c_5 & -s_4 & c_4s_5 \\
-        s_4c_5 & c_4  & s_4s_5 \\
-        -s_5   & 0    & c_5
-    \end{bmatrix}.
-\end{equation}
-
-Durch die Multiplikation mit der dritten Rotationsmatrix ergibt sich schließlich:
-
-\begin{equation}
-{}^3R_6 =
-\begin{bmatrix}
-c_4c_5c_6-s_4s_6 &
--c_4c_5s_6-s_4c_6 &
-c_4s_5 \\
-
-s_4c_5c_6+c_4s_6 &
--s_4c_5s_6+c_4c_6 &
-s_4s_5 \\
-
--s_5c_6 &
-s_5s_6 &
-c_5
-\end{bmatrix}.
-\end{equation}
-
-Durch den Vergleich der Matrixelemente können nun die letzten drei Gelenkwinkel bestimmt werden.
-
-
-\subsection*{Berechnung von $\theta_5$}
-
-Aus dem Element $r_{33}$ folgt direkt:
-
-\begin{equation}
-    r_{33} = c_5.
-\end{equation}
-
-Außerdem gilt für die Elemente der dritten Spalte:
-
-\begin{align}
-    r_{13} &= c_4s_5, \\
-    r_{23} &= s_4s_5.
-\end{align}
-
-Durch Quadrieren und Addieren dieser Gleichungen erhält man:
-
-\begin{equation}
-    r_{13}^2+r_{23}^2
-    = c_4^2s_5^2+s_4^2s_5^2.
-\end{equation}
-
-Durch Ausklammern folgt:
-
-\begin{equation}
-    r_{13}^2+r_{23}^2
-    = s_5^2(c_4^2+s_4^2).
-\end{equation}
-
-Mit der trigonometrischen Identität
-
-\begin{equation}
-    c_4^2+s_4^2=1
-\end{equation}
-
-ergibt sich
-
-\begin{equation}
-    r_{13}^2+r_{23}^2=s_5^2.
-\end{equation}
-
-Damit erhält man zwei mögliche Lösungen:
-
-\begin{equation}
-    s_5=\pm\sqrt{r_{13}^2+r_{23}^2}.
-\end{equation}
-
-Für die erste Lösung mit $s_5 \geq 0$ ergibt sich:
+Für die erste reguläre Lösung ergibt sich:
 
 \begin{equation}
     \boxed{
-    \theta_5 =
-    \operatorname{atan2}
+    q_4=\operatorname{atan2}(r_{23},r_{13})
+    }.
+\end{equation}
+
+\begin{equation}
+    \boxed{
+    q_5=\operatorname{atan2}
     \left(
         \sqrt{r_{13}^2+r_{23}^2},
         r_{33}
@@ -468,239 +858,131 @@ Für die erste Lösung mit $s_5 \geq 0$ ergibt sich:
     }.
 \end{equation}
 
-
-\subsection*{Berechnung von $\theta_4$}
-
-Aus der dritten Spalte der Rotationsmatrix gilt:
-
-\begin{align}
-    r_{13} &= c_4s_5, \\
-    r_{23} &= s_4s_5.
-\end{align}
-
-Unter der Voraussetzung, dass $s_5 \neq 0$, folgt:
-
-\begin{align}
-    c_4 &= \frac{r_{13}}{s_5}, \\
-    s_4 &= \frac{r_{23}}{s_5}.
-\end{align}
-
-Damit ergibt sich der vierte Gelenkwinkel zu
-
-\begin{equation}
-    \theta_4 =
-    \operatorname{atan2}
-    \left(
-        \frac{r_{23}}{s_5},
-        \frac{r_{13}}{s_5}
-    \right).
-\end{equation}
-
-Für die erste Lösung mit $s_5 > 0$ kann der gemeinsame Faktor $1/s_5$ vernachlässigt werden:
-
 \begin{equation}
     \boxed{
-        \theta_4 =
-        \operatorname{atan2}(r_{23},r_{13})
+    q_6=\operatorname{atan2}(r_{32},-r_{31})
     }.
 \end{equation}
 
-
-\subsection*{Berechnung von $\theta_6$}
-
-Aus der dritten Zeile der Rotationsmatrix erhält man:
-
-\begin{align}
-    r_{31} &= -s_5c_6, \\
-    r_{32} &= s_5s_6.
-\end{align}
-
-Für $s_5 \neq 0$ folgt:
-
-\begin{align}
-    c_6 &= -\frac{r_{31}}{s_5}, \\
-    s_6 &= \frac{r_{32}}{s_5}.
-\end{align}
-
-Damit ergibt sich
-
-\begin{equation}
-    \theta_6 =
-    \operatorname{atan2}
-    \left(
-        \frac{r_{32}}{s_5},
-        -\frac{r_{31}}{s_5}
-    \right).
-\end{equation}
-
-Für die erste Lösung mit $s_5 > 0$ folgt schließlich:
+Die zweite reguläre Lösung ergibt sich aus:
 
 \begin{equation}
     \boxed{
-        \theta_6 =
-        \operatorname{atan2}(r_{32},-r_{31})
-    }.
-\end{equation}
-
-
-\subsection*{Mehrdeutigkeit der Lösung}
-
-Aufgrund der beiden möglichen Vorzeichen von $s_5$ existieren im regulären Fall zwei geometrische Lösungen für die Orientierung des Handgelenks.
-Die erste Lösung lautet:
-
-\begin{equation}
-    \boldsymbol{\theta}_{w,1} =
     \begin{bmatrix}
-        \theta_4 \\
-        \theta_5 \\
-        \theta_6
-    \end{bmatrix}.
-\end{equation}
-
-Die zweite Lösung kann durch die Transformation
-
-\begin{equation}
-    \boxed{
-    \boldsymbol{\theta}_{w,2} =
-    \begin{bmatrix}
-        \theta_4+\pi \\
-        -\theta_5 \\
-        \theta_6+\pi
+        q_{4,2} \\
+        q_{5,2} \\
+        q_{6,2}
     \end{bmatrix}
-    }
-\end{equation}
-
-bestimmt werden.
-
-Beide Gelenkkonfigurationen beschreiben dieselbe Orientierung des Endeffektors. Diese Konfigurationen werden als Wrist-Flip und Non-Wrist-Flip bezeichnet.
-
-
-\subsection*{Singularität des Handgelenks}
-
-Eine Singularität tritt auf, wenn
-
-\begin{equation}
-    \sin(\theta_5)=0
-\end{equation}
-
-gilt.
-
-Dies ist beispielsweise bei
-
-\begin{equation}
-    \theta_5=0
-\end{equation}
-
-der Fall.
-
-Die Rotationsachsen des vierten und sechsten Gelenks fallen dabei zusammen. Die Rotationsmatrix vereinfacht sich zu
-
-\begin{equation}
-    {}^3R_6 =
-    R_z(\theta_4+\theta_6).
-\end{equation}
-
-Somit ergibt sich
-
-\begin{equation}
-    {}^3R_6 =
+    =
     \begin{bmatrix}
-        \cos(\theta_4+\theta_6) &
-        -\sin(\theta_4+\theta_6) & 0 \\
-
-        \sin(\theta_4+\theta_6) &
-        \cos(\theta_4+\theta_6) & 0 \\
-
-        0 & 0 & 1
-    \end{bmatrix}.
-\end{equation}
-
-In diesem Fall können die Winkel $\theta_4$ und $\theta_6$ nicht mehr unabhängig voneinander bestimmt werden.
-
-Es gilt lediglich:
-
-\begin{equation}
-    \theta_4+\theta_6 =
-    \operatorname{atan2}(r_{21},r_{11}).
-\end{equation}
-
-Wird beispielsweise der aktuelle Gelenkwinkel des vierten Gelenks als Referenz verwendet,
-
-\begin{equation}
-    \theta_4=\theta_{4,\mathrm{ref}},
-\end{equation}
-
-so ergibt sich der sechste Gelenkwinkel zu
-
-\begin{equation}
-    \boxed{
-    \theta_6 =
-    \operatorname{atan2}(r_{21},r_{11})
-    -\theta_{4,\mathrm{ref}}
-    }.
-\end{equation}
-
-Dabei müssen die Gelenkgrenzen berücksichtigt werden.
-
-Eine weitere Singularität tritt bei $\theta_5=\pm\pi$ auf. In diesem Fall ist nur die Differenz $\theta_4-\theta_6$ eindeutig bestimmt.
-
-
-\subsection*{Zusammenfassung der Lösung}
-
-Die inverse Kinematik der letzten drei Gelenke ergibt sich für die erste reguläre Lösung aus:
-
-\begin{equation}
-    {}^3R_6=({}^0R_3)^T\,{}^0R_6,
-\end{equation}
-
-\begin{equation}
-    \boxed{
-        \theta_4 =
-        \operatorname{atan2}(r_{23},r_{13})
-    },
-\end{equation}
-
-\begin{equation}
-    \boxed{
-        \theta_5 =
-        \operatorname{atan2}
-        \left(
-            \sqrt{r_{13}^2+r_{23}^2},
-            r_{33}
-        \right)
-    },
-\end{equation}
-
-\begin{equation}
-    \boxed{
-        \theta_6 =
-        \operatorname{atan2}(r_{32},-r_{31})
-    }.
-\end{equation}
-
-Zusammen mit den zuvor bestimmten Gelenkwinkeln $\theta_1$, $\theta_2$ und $\theta_3$ ergibt sich der vollständige Gelenkwinkelvektor:
-
-\begin{equation}
-    \boxed{
-    \boldsymbol{\theta} =
-    \begin{bmatrix}
-        \theta_1 \\
-        \theta_2 \\
-        \theta_3 \\
-        \theta_4 \\
-        \theta_5 \\
-        \theta_6
+        q_{4,1}+\pi \\
+        -q_{5,1} \\
+        q_{6,1}+\pi
     \end{bmatrix}
     }.
 \end{equation}
 
-\begin{comment}
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.65\textwidth]{pictures/MEXIKAN_mF.jpeg}
-    \caption{Die Hoffnung stirbt zuletzt}
-    \label{fig:mexican}
-\end{figure}
-\end{comment}
+Im singulären Fall $q_5=0$ können die Winkel $q_4$ und $q_6$ nicht unabhängig voneinander bestimmt werden. Es gilt lediglich:
+
+\begin{equation}
+    q_4+q_6=\operatorname{atan2}(r_{21},r_{11})
+    \pmod{2\pi}.
+\end{equation}
+
+In diesem Fall kann eine geeignete Gelenkkonfiguration unter Berücksichtigung der aktuellen Gelenkpositionen und der zulässigen Gelenkgrenzen ausgewählt werden.
+
+\subsection*{Mehrdeutigkeit der inversen Kinematik}
+
+Aufgrund der geometrischen Struktur des Roboters können im regulären Fall bis zu acht unterschiedliche Gelenkkonfigurationen dieselbe Position und Orientierung des Endeffektors beschreiben.
+
+\begin{equation}
+    N_{\mathrm{Lösungen}} =
+    2_{\mathrm{Shoulder}}
+    \cdot
+    2_{\mathrm{Elbow}}
+    \cdot
+    2_{\mathrm{Wrist}}
+    = 8.
+\end{equation}
+
+Die Anzahl der tatsächlich verfügbaren Lösungen hängt von der gewünschten Pose, den Gelenkgrenzen und möglichen Singularitäten ab.
+
+\subsection*{Berücksichtigung der Gelenkgrenzen}
+
+Nicht jede mathematische Lösung stellt eine physikalisch realisierbare Gelenkkonfiguration dar. Daher müssen sämtliche Lösungen hinsichtlich der zulässigen Gelenkgrenzen überprüft werden.
+
+\begin{equation}
+    q_{i,\min}\leq q_i\leq q_{i,\max},
+    \qquad i=1,\ldots,6.
+\end{equation}
+
+Aufgrund der Periodizität der Rotationen können äquivalente Gelenkwinkel durch
+
+\begin{equation}
+    q_i^{(k)}=q_i+2k\pi,
+    \qquad k\in\mathbb{Z}
+\end{equation}
+
+berücksichtigt werden.
+
+Die Menge der gültigen Gelenkkonfigurationen wird definiert als:
+
+\begin{equation}
+    \mathcal{Q}_{\mathrm{valid}} =
+    \left\{
+        \mathbf{q}\in\mathcal{Q}_{\mathrm{IK}}
+        \mid
+        q_{i,\min}\leq q_i\leq q_{i,\max}
+        \;\forall i
+    \right\}.
+\end{equation}
+
+\subsection*{Validierung mittels Vorwärtskinematik}
+
+Zur Überprüfung der analytisch bestimmten Gelenkwinkel wird für jede Gelenkkonfiguration die Vorwärtskinematik berechnet.
+
+\begin{equation}
+    T_{\mathrm{FK}}(\mathbf{q}) =
+    \prod_{i=1}^{6}{}^{i-1}T_i(q_i).
+\end{equation}
+
+Eine Lösung ist gültig, wenn die berechnete Transformation mit der gewünschten Transformation innerhalb einer definierten numerischen Toleranz übereinstimmt.
+
+\begin{equation}
+    \max_{i,j}
+    \left|
+        [T_{\mathrm{FK}}(\mathbf{q})]_{ij}
+        -
+        [T_{\mathrm{ziel}}]_{ij}
+    \right|
+    \leq \varepsilon.
+\end{equation}
+
+\subsection*{Auswahl der optimalen Gelenkkonfiguration}
+
+Um unnötig große Änderungen der Gelenkwinkel zu vermeiden, wird aus der Menge der gültigen und validierten Lösungen diejenige Gelenkkonfiguration ausgewählt, welche den geringsten Abstand zur aktuellen Gelenkkonfiguration $\mathbf{q}_{\mathrm{ref}}$ aufweist.
+
+\begin{equation}
+    \boxed{
+    \mathbf{q}^{*} =
+    \underset{\mathbf{q}\in\mathcal{Q}_{\mathrm{valid}}}
+    {\operatorname{argmin}}
+    \left\|
+        \mathbf{q}-\mathbf{q}_{\mathrm{ref}}
+    \right\|_2
+    }.
+\end{equation}
+
+Die Zielfunktion kann explizit dargestellt werden als:
+
+\begin{equation}
+    J(\mathbf{q}) =
+    \sqrt{
+        \sum_{i=1}^{6}
+        (q_i-q_{i,\mathrm{ref}})^2
+    }.
+\end{equation}
+
+Damit wird die inverse Kinematik vollständig analytisch bestimmt. Die Auswahl der Gelenkkonfiguration erfolgt ausschließlich aus den zuvor berechneten analytischen Lösungen, sodass kein iteratives numerisches Lösungsverfahren erforderlich ist.
 
 \end{document}

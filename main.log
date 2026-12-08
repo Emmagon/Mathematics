@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.8.21)  8 DEC 2026 12:47
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.8.21)  8 DEC 2026 12:52
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -257,61 +257,38 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 48
 File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
 ))
 Package babel Info: Main language set to 'ngerman'.
-<pictures/complete.png, id=1, 166.221pt x 145.9854pt>
-File: pictures/complete.png Graphic file (type png)
-<use pictures/complete.png>
-Package pdftex.def Info: pictures/complete.png  used on input line 25.
-(pdftex.def)             Requested size: 396.63411pt x 348.3517pt.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 26.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 29.
  (/usr/local/share/miktex-texmf/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 26.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 29.
  (/usr/local/share/miktex-texmf/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
-)
-<pictures/ik_geometrie_6dof.png, id=3, 246.6816pt x 211.0284pt>
-File: pictures/ik_geometrie_6dof.png Graphic file (type png)
-<use pictures/ik_geometrie_6dof.png>
-Package pdftex.def Info: pictures/ik_geometrie_6dof.png  used on input line 40.
-(pdftex.def)             Requested size: 396.63411pt x 339.33961pt.
- [1
+) [1
 
-{/home/menu/.miktex/texmfs/data/fonts/map/pdftex/pdftex.map} <./pictures/complete.png>] [2 <./pictures/ik_geometrie_6dof.png>]
-<pictures/proyection.jpeg, id=21, 316.0608pt x 195.6108pt>
-File: pictures/proyection.jpeg Graphic file (type jpg)
-<use pictures/proyection.jpeg>
-Package pdftex.def Info: pictures/proyection.jpeg  used on input line 75.
-(pdftex.def)             Requested size: 396.63411pt x 245.49785pt.
- [3 <./pictures/proyection.jpeg>] [4]
-<pictures/wrist.png, id=32, 136.8312pt x 117.3183pt>
-File: pictures/wrist.png Graphic file (type png)
-<use pictures/wrist.png>
-Package pdftex.def Info: pictures/wrist.png  used on input line 264.
-(pdftex.def)             Requested size: 396.63411pt x 340.11589pt.
+{/home/menu/.miktex/texmfs/data/fonts/map/pdftex/pdftex.map}] [2] [3] [4] [5] [6] [7] [8] [9] [10]
 
-Overfull \hbox (58.33235pt too wide) in paragraph at lines 280--281
-[]\T1/cmr/m/n/10.95 Dabei be-schreibt $[][]\OML/cmm/m/it/10.95 R[]$ \T1/cmr/m/n/10.95 die ge-wünsch-te Ori-en-tie-rung des End-ef-fek-tors be-züg-lich des Basis-Koordinatensystems. 
- []
+LaTeX Warning: Command \" invalid in math mode on input line 899.
 
-[5] [6 <./pictures/wrist.png>] [7] [8] [9] Excluding 'comment' comment. [10] (main.aux)
+Missing character: There is no ö in font cmr8!
+[11] [12] (main.aux)
  ***********
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-07-20>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 4840 strings out of 467502
- 74649 string characters out of 5415859
- 512502 words of memory out of 5000000
- 34025 multiletter control sequences out of 15000+600000
- 644899 words of font info for 92 fonts, out of 8000000 for 9000
+ 4798 strings out of 467502
+ 73625 string characters out of 5415859
+ 515461 words of memory out of 5000000
+ 33986 multiletter control sequences out of 15000+600000
+ 642424 words of font info for 78 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 57i,9n,65p,313b,274s stack positions out of 10000i,1000n,20000p,200000b,200000s
- </home/menu/.miktex/texmfs/data/fonts/pk/ljfour/jknappen/ec/dpi600/ecbx1200.pk> </home/menu/.miktex/texmfs/data/fonts/pk/ljfour/jknappen/ec/dpi600/ecti1095.pk> </home/menu/.miktex/texmfs/data/fonts/pk/ljfour/jknappen/ec/dpi600/ecrm1095.pk> </home/menu/.miktex/texmfs/data/fonts/pk/ljfour/jknappen/ec/dpi600/ecbx1440.pk> </home/menu/.miktex/texmfs/data/fonts/pk/ljfour/jknappen/ec/dpi600/ecrm1728.pk></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmmib10.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmsy8.pfb>
-Output written on main.pdf (10 pages, 579355 bytes).
+ 57i,10n,65p,435b,219s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ </home/menu/.miktex/texmfs/data/fonts/pk/ljfour/jknappen/ec/dpi600/ecbx1095.pk> </home/menu/.miktex/texmfs/data/fonts/pk/ljfour/jknappen/ec/dpi600/tcrm1095.pk> </home/menu/.miktex/texmfs/data/fonts/pk/ljfour/jknappen/ec/dpi600/ecbx1200.pk> </home/menu/.miktex/texmfs/data/fonts/pk/ljfour/jknappen/ec/dpi600/ecrm1095.pk> </home/menu/.miktex/texmfs/data/fonts/pk/ljfour/jknappen/ec/dpi600/ecbx1440.pk> </home/menu/.miktex/texmfs/data/fonts/pk/ljfour/jknappen/ec/dpi600/ecrm1728.pk></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmbx8.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/share/miktex-texmf/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
+Output written on main.pdf (12 pages, 223975 bytes).
 PDF statistics:
- 278 PDF objects out of 1000 (max. 8388607)
+ 297 PDF objects out of 1000 (max. 8388607)
  0 named destinations out of 1000 (max. 500000)
- 21 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 1 words of extra memory for PDF output out of 10000 (max. 10000000)
 
