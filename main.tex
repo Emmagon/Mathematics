@@ -1,0 +1,706 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[ngerman]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\usepackage{comment}
+\usepackage{graphicx}
+\usepackage{float} 
+\geometry{margin=2.3cm}
+
+\title{Inverse Kinematik Sechs-Gelenk-Roboterarm}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Ziel}
+Ein System mit sechs Gelenken, wie beispielsweise ein anthropomorpher Roboterarm, kann in zwei Teilsysteme unterteilt werden. Der erste Teil bestimmt die Position des Endeffektors, der zweite dessen Orientierung.
+Anschaulich kann man diese Teilsysteme als Arm und Handgelenk auffassen.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{pictures/complete.png}
+    \caption{Geometrische Darstellung des gesamten anthropomorphen Arms. Der Punkt $P_w$ kennzeichnet das Handgelenkzentrum und die Trennstelle der beiden Teilsysteme.}
+    \label{fig:ik_geometriess}
+\end{figure}
+
+Gesucht sind die ersten drei Gelenkwinkel $\theta_1$, $\theta_2$ und $\theta_3$, mit denen die Position des Handgelenkpunkts $P_w$ erreicht wird.
+\begin{equation}
+    p_w =
+    \begin{bmatrix}
+        p_{wx}\\ p_{wy}\\ p_{wz}
+    \end{bmatrix}.
+\end{equation}
+\section{Inverse Kinematik der ersten drei Gelenke}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{pictures/ik_geometrie_6dof.png}
+    \caption{Geometrische Darstellung der ersten drei Gelenke zur Bestimmung des Handgelenkzentrums $P_w$.}
+    \label{fig:ik_geometrie_erste_drei_gelenke}
+\end{figure}
+Dabei wird angenommen, dass die Position des Handgelenkpunkts durch die ersten drei Gelenke beschrieben wird.
+%\newpage
+\section*{Notation}
+Zur kompakten Schreibweise werden folgende Abkürzungen benutzt:
+\begin{equation}
+    c_i = \cos(\theta_i),
+    \qquad
+    s_i = \sin(\theta_i),
+    \qquad
+    c_{23}=\cos(\theta_2+\theta_3),
+    \qquad
+    s_{23}=\sin(\theta_2+\theta_3).
+\end{equation}
+
+\section*{Position des Handgelenkpunkts}
+Aus der Vorwärtskinematik der ersten drei Gelenke ergibt sich
+\begin{equation}
+    p_w =
+    \begin{bmatrix}
+        c_1\left(a_2 c_2 + a_3 c_{23}\right)\\
+        s_1\left(a_2 c_2 + a_3 c_{23}\right)\\
+        a_2 s_2 + a_3 s_{23}
+    \end{bmatrix}.
+\end{equation}
+Diese Gleichung wird nun geometrisch in zwei Teile aufgeteilt: Rotation um die $z$-Achse und Bewegung in der Ebene des zweiten und dritten Gelenks.
+\newpage
+
+\section*{Berechnung von $\theta_1$}
+Die ersten beiden Komponenten beschreiben die Projektion von $p_w$ in die $xy$-Ebene:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{pictures/proyection.jpeg}
+    \caption{Projektion von $P_w$ auf die $xy$-Ebene.}
+    \label{fig:proyeccion_xy}
+\end{figure}
+\begin{equation}
+    \begin{bmatrix}
+        p_{wx}\\p_{wy}
+    \end{bmatrix}
+    =
+    \begin{bmatrix}
+        c_1\\s_1
+    \end{bmatrix}
+    \left(a_2 c_2+a_3 c_{23}\right).
+\end{equation}
+Damit ergibt sich direkt
+\begin{equation}
+    \boxed{\theta_1 = \operatorname{atan2}(p_{wy},p_{wx})}.
+\end{equation}
+Außerdem definieren wir die Projektion in der $xy$-Ebene als
+\begin{equation}
+    p = \sqrt{p_{wx}^2+p_{wy}^2}.
+\end{equation}
+
+\section*{Berechnung von $\theta_3$}
+Nun wird die Länge des Vektors $p_w$ betrachtet:
+\begin{equation}
+    p_{wx}^2+p_{wy}^2+p_{wz}^2.
+\end{equation}
+Mit
+\begin{align}
+    p_{wx}^2+p_{wy}^2
+    &= \left(c_1^2+s_1^2\right)\left(a_2c_2+a_3c_{23}\right)^2 \\
+    &= \left(a_2c_2+a_3c_{23}\right)^2,
+\end{align}
+da $c_1^2+s_1^2=1$ gilt. Zusammen mit der $z$-Komponente folgt
+\begin{align}
+    p_{wx}^2+p_{wy}^2+p_{wz}^2
+    &= \left(a_2c_2+a_3c_{23}\right)^2
+    + \left(a_2s_2+a_3s_{23}\right)^2 \\
+    &= a_2^2\left(c_2^2+s_2^2\right)
+    + a_3^2\left(c_{23}^2+s_{23}^2\right) \\
+    &\quad +2a_2a_3\left(c_2c_{23}+s_2s_{23}\right).
+\end{align}
+Mit den Identitäten
+\begin{equation}
+    c_2^2+s_2^2=1,
+    \qquad
+    c_{23}^2+s_{23}^2=1,
+\end{equation}
+und
+\begin{equation}
+    c_2c_{23}+s_2s_{23}
+    = \cos\left(\theta_2-(\theta_2+\theta_3)\right)
+    = \cos(-\theta_3)
+    = c_3
+\end{equation}
+erhält man
+\begin{equation}
+    p_{wx}^2+p_{wy}^2+p_{wz}^2
+    = a_2^2+a_3^2+2a_2a_3c_3.
+\end{equation}
+Daraus folgt
+\begin{equation}
+    \boxed{
+    c_3 =
+    \frac{p_{wx}^2+p_{wy}^2+p_{wz}^2-a_2^2-a_3^2}
+    {2a_2a_3}}
+\end{equation}
+und wegen $s_3^2+c_3^2=1$
+\begin{equation}
+    \boxed{s_3 = \pm\sqrt{1-c_3^2}}.
+\end{equation}
+Die beiden Vorzeichen entsprechen den zwei geometrischen Lösungen: \emph{elbow-up} und \emph{elbow-down}.
+
+Damit ist
+\begin{equation}
+    \boxed{\theta_3 = \operatorname{atan2}(s_3,c_3)}.
+\end{equation}
+
+\section*{Berechnung von $\theta_2$}
+Zuerst wird die Bewegung in der Ebene betrachtet:
+\begin{align}
+    p &= a_2c_2+a_3c_{23},\\
+    p_{wz} &= a_2s_2+a_3s_{23}.
+\end{align}
+Mit den Additionstheoremen
+\begin{align}
+    c_{23} &= c_2c_3-s_2s_3,\\
+    s_{23} &= s_2c_3+s_3c_2
+\end{align}
+ergibt sich
+\begin{align}
+    p &= a_2c_2+a_3(c_2c_3-s_2s_3),\\
+    p_{wz} &= a_2s_2+a_3(s_2c_3+s_3c_2).
+\end{align}
+Nun werden die Terme sortiert:
+\begin{align}
+    p &= (a_2+a_3c_3)c_2 - a_3s_3s_2,\\
+    p_{wz} &= a_3s_3c_2 + (a_2+a_3c_3)s_2.
+\end{align}
+Zur Vereinfachung definieren wir
+\begin{equation}
+    A = a_2+a_3c_3,
+    \qquad
+    B = a_3s_3.
+\end{equation}
+Damit kann das Gleichungssystem geschrieben werden als
+\begin{equation}
+    \begin{bmatrix}
+        p\\p_{wz}
+    \end{bmatrix}
+    =
+    \begin{bmatrix}
+        A & -B\\
+        B & A
+    \end{bmatrix}
+    \begin{bmatrix}
+        c_2\\s_2
+    \end{bmatrix}.
+\end{equation}
+Die Inverse der Matrix ist
+\begin{equation}
+    \begin{bmatrix}
+        A & -B\\
+        B & A
+    \end{bmatrix}^{-1}
+    =
+    \frac{1}{A^2+B^2}
+    \begin{bmatrix}
+        A & B\\
+        -B & A
+    \end{bmatrix}.
+\end{equation}
+Somit folgt
+\begin{equation}
+    \begin{bmatrix}
+        c_2\\s_2
+    \end{bmatrix}
+    =
+    \frac{1}{A^2+B^2}
+    \begin{bmatrix}
+        A & B\\
+        -B & A
+    \end{bmatrix}
+    \begin{bmatrix}
+        p\\p_{wz}
+    \end{bmatrix}.
+\end{equation}
+Also
+\begin{align}
+    c_2 &= \frac{Ap+Bp_{wz}}{A^2+B^2},\\
+    s_2 &= \frac{-Bp+Ap_{wz}}{A^2+B^2}.
+\end{align}
+Damit ergibt sich
+\begin{equation}
+    \boxed{\theta_2 = \operatorname{atan2}(s_2,c_2)}.
+\end{equation}
+
+\section*{Zusammenfassung der Lösung}
+Die inverse Kinematik für die ersten drei Gelenke ergibt sich aus:
+\begin{align}
+    \theta_1 &= \operatorname{atan2}(p_{wy},p_{wx}),\\[4pt]
+    c_3 &=
+    \frac{p_{wx}^2+p_{wy}^2+p_{wz}^2-a_2^2-a_3^2}
+    {2a_2a_3},\\[4pt]
+    s_3 &= \pm\sqrt{1-c_3^2},\\[4pt]
+    \theta_3 &= \operatorname{atan2}(s_3,c_3),\\[4pt]
+    A &= a_2+a_3c_3,\\
+    B &= a_3s_3,\\[4pt]
+    c_2 &= \frac{Ap+Bp_{wz}}{A^2+B^2},\\
+    s_2 &= \frac{-Bp+Ap_{wz}}{A^2+B^2},\\[4pt]
+    \theta_2 &= \operatorname{atan2}(s_2,c_2).
+\end{align}
+
+\section*{Hinweis zur Existenz der Lösung}
+Eine reelle Lösung existiert nur, wenn
+\begin{equation}
+    -1 \leq c_3 \leq 1.
+\end{equation}
+Falls diese Bedingung nicht erfüllt ist, liegt der gewünschte Handgelenkpunkt außerhalb des erreichbaren Arbeitsraums des Roboters.
+
+
+\section{Inverse Kinematik der letzten drei Gelenke}
+
+Nachdem die ersten drei Gelenkwinkel $\theta_1$, $\theta_2$ und $\theta_3$ bestimmt wurden, ist die Position des Handgelenkpunkts $P_w$ bekannt.
+
+Die letzten drei Gelenke bestimmen nun die Orientierung des Endeffektors. Dabei wird angenommen, dass es sich um ein sphärisches Handgelenk handelt, dessen drei Rotationsachsen sich in einem gemeinsamen Punkt schneiden.
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=0.85\textwidth]{pictures/wrist.png}
+    \caption{Geometrische Darstellung der letzten drei Gelenke von Bestimmung des Handgelenkzentrums $P_w$.}
+    \label{fig:ik_handgelenk}
+\end{figure}
+\subsection*{Bestimmung der Orientierung des Handgelenks}
+
+Die gewünschte Pose des Endeffektors wird durch die homogene Transformationsmatrix beschrieben:
+
+\begin{equation}
+    {}^0T_6 =
+    \begin{bmatrix}
+        {}^0R_6 & {}^0p_6 \\
+        \mathbf{0}^{T} & 1
+    \end{bmatrix}.
+\end{equation}
+
+Dabei beschreibt ${}^0R_6$ die gewünschte Orientierung des Endeffektors bezüglich des Basis-Koordinatensystems.
+
+Die gesamte Rotationsmatrix kann in zwei Teilsysteme unterteilt werden:
+
+\begin{equation}
+    {}^0R_6 = {}^0R_3 \, {}^3R_6.
+\end{equation}
+
+Die Matrix ${}^0R_3$ beschreibt die Orientierung des Arms nach den ersten drei Gelenken und kann mithilfe der Vorwärtskinematik berechnet werden:
+
+\begin{equation}
+    {}^0R_3 =
+    {}^0R_1 \, {}^1R_2 \, {}^2R_3.
+\end{equation}
+
+Da die ersten drei Gelenkwinkel bereits bekannt sind, kann die Orientierung des Handgelenks bestimmt werden:
+
+\begin{equation}
+    ({}^0R_3)^{-1} \, {}^0R_6 = {}^3R_6.
+\end{equation}
+
+Da Rotationsmatrizen orthogonal sind, gilt:
+
+\begin{equation}
+    R^{-1} = R^T.
+\end{equation}
+
+Somit ergibt sich
+
+\begin{equation}
+    \boxed{
+        {}^3R_6 = ({}^0R_3)^T \, {}^0R_6
+    }.
+\end{equation}
+
+Die relative Orientierung des Handgelenks wird als
+
+\begin{equation}
+    {}^3R_6 =
+    \begin{bmatrix}
+        r_{11} & r_{12} & r_{13} \\
+        r_{21} & r_{22} & r_{23} \\
+        r_{31} & r_{32} & r_{33}
+    \end{bmatrix}
+\end{equation}
+
+dargestellt.
+
+\subsection*{Rotationsmatrix des Handgelenks}
+
+Für die folgende Herleitung wird eine Z-Y-Z-Konvention des sphärischen Handgelenks angenommen.
+
+Die Orientierung ergibt sich somit aus drei aufeinanderfolgenden Rotationen:
+
+\begin{equation}
+    {}^3R_6 =
+    R_z(\theta_4)
+    R_y(\theta_5)
+    R_z(\theta_6).
+\end{equation}
+
+Mit den Abkürzungen
+
+\begin{equation}
+    c_i = \cos(\theta_i),
+    \qquad
+    s_i = \sin(\theta_i)
+\end{equation}
+
+ergeben sich die einzelnen Rotationsmatrizen:
+
+\begin{equation}
+    R_z(\theta_4) =
+    \begin{bmatrix}
+        c_4 & -s_4 & 0 \\
+        s_4 & c_4  & 0 \\
+        0   & 0    & 1
+    \end{bmatrix},
+\end{equation}
+
+\begin{equation}
+    R_y(\theta_5) =
+    \begin{bmatrix}
+        c_5  & 0 & s_5 \\
+        0    & 1 & 0   \\
+        -s_5 & 0 & c_5
+    \end{bmatrix},
+\end{equation}
+
+\begin{equation}
+    R_z(\theta_6) =
+    \begin{bmatrix}
+        c_6 & -s_6 & 0 \\
+        s_6 & c_6  & 0 \\
+        0   & 0    & 1
+    \end{bmatrix}.
+\end{equation}
+
+Zunächst werden die ersten beiden Rotationsmatrizen multipliziert:
+
+\begin{equation}
+    R_z(\theta_4)R_y(\theta_5) =
+    \begin{bmatrix}
+        c_4c_5 & -s_4 & c_4s_5 \\
+        s_4c_5 & c_4  & s_4s_5 \\
+        -s_5   & 0    & c_5
+    \end{bmatrix}.
+\end{equation}
+
+Durch die Multiplikation mit der dritten Rotationsmatrix ergibt sich schließlich:
+
+\begin{equation}
+{}^3R_6 =
+\begin{bmatrix}
+c_4c_5c_6-s_4s_6 &
+-c_4c_5s_6-s_4c_6 &
+c_4s_5 \\
+
+s_4c_5c_6+c_4s_6 &
+-s_4c_5s_6+c_4c_6 &
+s_4s_5 \\
+
+-s_5c_6 &
+s_5s_6 &
+c_5
+\end{bmatrix}.
+\end{equation}
+
+Durch den Vergleich der Matrixelemente können nun die letzten drei Gelenkwinkel bestimmt werden.
+
+
+\subsection*{Berechnung von $\theta_5$}
+
+Aus dem Element $r_{33}$ folgt direkt:
+
+\begin{equation}
+    r_{33} = c_5.
+\end{equation}
+
+Außerdem gilt für die Elemente der dritten Spalte:
+
+\begin{align}
+    r_{13} &= c_4s_5, \\
+    r_{23} &= s_4s_5.
+\end{align}
+
+Durch Quadrieren und Addieren dieser Gleichungen erhält man:
+
+\begin{equation}
+    r_{13}^2+r_{23}^2
+    = c_4^2s_5^2+s_4^2s_5^2.
+\end{equation}
+
+Durch Ausklammern folgt:
+
+\begin{equation}
+    r_{13}^2+r_{23}^2
+    = s_5^2(c_4^2+s_4^2).
+\end{equation}
+
+Mit der trigonometrischen Identität
+
+\begin{equation}
+    c_4^2+s_4^2=1
+\end{equation}
+
+ergibt sich
+
+\begin{equation}
+    r_{13}^2+r_{23}^2=s_5^2.
+\end{equation}
+
+Damit erhält man zwei mögliche Lösungen:
+
+\begin{equation}
+    s_5=\pm\sqrt{r_{13}^2+r_{23}^2}.
+\end{equation}
+
+Für die erste Lösung mit $s_5 \geq 0$ ergibt sich:
+
+\begin{equation}
+    \boxed{
+    \theta_5 =
+    \operatorname{atan2}
+    \left(
+        \sqrt{r_{13}^2+r_{23}^2},
+        r_{33}
+    \right)
+    }.
+\end{equation}
+
+
+\subsection*{Berechnung von $\theta_4$}
+
+Aus der dritten Spalte der Rotationsmatrix gilt:
+
+\begin{align}
+    r_{13} &= c_4s_5, \\
+    r_{23} &= s_4s_5.
+\end{align}
+
+Unter der Voraussetzung, dass $s_5 \neq 0$, folgt:
+
+\begin{align}
+    c_4 &= \frac{r_{13}}{s_5}, \\
+    s_4 &= \frac{r_{23}}{s_5}.
+\end{align}
+
+Damit ergibt sich der vierte Gelenkwinkel zu
+
+\begin{equation}
+    \theta_4 =
+    \operatorname{atan2}
+    \left(
+        \frac{r_{23}}{s_5},
+        \frac{r_{13}}{s_5}
+    \right).
+\end{equation}
+
+Für die erste Lösung mit $s_5 > 0$ kann der gemeinsame Faktor $1/s_5$ vernachlässigt werden:
+
+\begin{equation}
+    \boxed{
+        \theta_4 =
+        \operatorname{atan2}(r_{23},r_{13})
+    }.
+\end{equation}
+
+
+\subsection*{Berechnung von $\theta_6$}
+
+Aus der dritten Zeile der Rotationsmatrix erhält man:
+
+\begin{align}
+    r_{31} &= -s_5c_6, \\
+    r_{32} &= s_5s_6.
+\end{align}
+
+Für $s_5 \neq 0$ folgt:
+
+\begin{align}
+    c_6 &= -\frac{r_{31}}{s_5}, \\
+    s_6 &= \frac{r_{32}}{s_5}.
+\end{align}
+
+Damit ergibt sich
+
+\begin{equation}
+    \theta_6 =
+    \operatorname{atan2}
+    \left(
+        \frac{r_{32}}{s_5},
+        -\frac{r_{31}}{s_5}
+    \right).
+\end{equation}
+
+Für die erste Lösung mit $s_5 > 0$ folgt schließlich:
+
+\begin{equation}
+    \boxed{
+        \theta_6 =
+        \operatorname{atan2}(r_{32},-r_{31})
+    }.
+\end{equation}
+
+
+\subsection*{Mehrdeutigkeit der Lösung}
+
+Aufgrund der beiden möglichen Vorzeichen von $s_5$ existieren im regulären Fall zwei geometrische Lösungen für die Orientierung des Handgelenks.
+Die erste Lösung lautet:
+
+\begin{equation}
+    \boldsymbol{\theta}_{w,1} =
+    \begin{bmatrix}
+        \theta_4 \\
+        \theta_5 \\
+        \theta_6
+    \end{bmatrix}.
+\end{equation}
+
+Die zweite Lösung kann durch die Transformation
+
+\begin{equation}
+    \boxed{
+    \boldsymbol{\theta}_{w,2} =
+    \begin{bmatrix}
+        \theta_4+\pi \\
+        -\theta_5 \\
+        \theta_6+\pi
+    \end{bmatrix}
+    }
+\end{equation}
+
+bestimmt werden.
+
+Beide Gelenkkonfigurationen beschreiben dieselbe Orientierung des Endeffektors. Diese Konfigurationen werden als Wrist-Flip und Non-Wrist-Flip bezeichnet.
+
+
+\subsection*{Singularität des Handgelenks}
+
+Eine Singularität tritt auf, wenn
+
+\begin{equation}
+    \sin(\theta_5)=0
+\end{equation}
+
+gilt.
+
+Dies ist beispielsweise bei
+
+\begin{equation}
+    \theta_5=0
+\end{equation}
+
+der Fall.
+
+Die Rotationsachsen des vierten und sechsten Gelenks fallen dabei zusammen. Die Rotationsmatrix vereinfacht sich zu
+
+\begin{equation}
+    {}^3R_6 =
+    R_z(\theta_4+\theta_6).
+\end{equation}
+
+Somit ergibt sich
+
+\begin{equation}
+    {}^3R_6 =
+    \begin{bmatrix}
+        \cos(\theta_4+\theta_6) &
+        -\sin(\theta_4+\theta_6) & 0 \\
+
+        \sin(\theta_4+\theta_6) &
+        \cos(\theta_4+\theta_6) & 0 \\
+
+        0 & 0 & 1
+    \end{bmatrix}.
+\end{equation}
+
+In diesem Fall können die Winkel $\theta_4$ und $\theta_6$ nicht mehr unabhängig voneinander bestimmt werden.
+
+Es gilt lediglich:
+
+\begin{equation}
+    \theta_4+\theta_6 =
+    \operatorname{atan2}(r_{21},r_{11}).
+\end{equation}
+
+Wird beispielsweise der aktuelle Gelenkwinkel des vierten Gelenks als Referenz verwendet,
+
+\begin{equation}
+    \theta_4=\theta_{4,\mathrm{ref}},
+\end{equation}
+
+so ergibt sich der sechste Gelenkwinkel zu
+
+\begin{equation}
+    \boxed{
+    \theta_6 =
+    \operatorname{atan2}(r_{21},r_{11})
+    -\theta_{4,\mathrm{ref}}
+    }.
+\end{equation}
+
+Dabei müssen die Gelenkgrenzen berücksichtigt werden.
+
+Eine weitere Singularität tritt bei $\theta_5=\pm\pi$ auf. In diesem Fall ist nur die Differenz $\theta_4-\theta_6$ eindeutig bestimmt.
+
+
+\subsection*{Zusammenfassung der Lösung}
+
+Die inverse Kinematik der letzten drei Gelenke ergibt sich für die erste reguläre Lösung aus:
+
+\begin{equation}
+    {}^3R_6=({}^0R_3)^T\,{}^0R_6,
+\end{equation}
+
+\begin{equation}
+    \boxed{
+        \theta_4 =
+        \operatorname{atan2}(r_{23},r_{13})
+    },
+\end{equation}
+
+\begin{equation}
+    \boxed{
+        \theta_5 =
+        \operatorname{atan2}
+        \left(
+            \sqrt{r_{13}^2+r_{23}^2},
+            r_{33}
+        \right)
+    },
+\end{equation}
+
+\begin{equation}
+    \boxed{
+        \theta_6 =
+        \operatorname{atan2}(r_{32},-r_{31})
+    }.
+\end{equation}
+
+Zusammen mit den zuvor bestimmten Gelenkwinkeln $\theta_1$, $\theta_2$ und $\theta_3$ ergibt sich der vollständige Gelenkwinkelvektor:
+
+\begin{equation}
+    \boxed{
+    \boldsymbol{\theta} =
+    \begin{bmatrix}
+        \theta_1 \\
+        \theta_2 \\
+        \theta_3 \\
+        \theta_4 \\
+        \theta_5 \\
+        \theta_6
+    \end{bmatrix}
+    }.
+\end{equation}
+
+\begin{comment}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{pictures/MEXIKAN_mF.jpeg}
+    \caption{Die Hoffnung stirbt zuletzt}
+    \label{fig:mexican}
+\end{figure}
+\end{comment}
+
+\end{document}
